@@ -98,7 +98,9 @@ const SETS=[['형용사 Adjectives',P(`크다:big:to, lớn:大:том
 결혼하다:to marry:kết hôn:结婚:гэрлэх
 노래하다:to sing:hát:唱歌:дуулах
 요리하다:to cook:nấu ăn:做饭:хоол хийх`)]];
-let W=SETS[0][1];
+const C={"가다":["가요","가아요","가어요","거요"],"오다":["와요","오어요","오요","워요"],"사다":["사요","사아요","사어요","서요"],"먹다":["먹어요","먹아요","머어요","먹해요"],"마시다":["마셔요","마시아요","마시요","마샤요"],"보다":["봐요","보어요","보요","붜요"],"만나다":["만나요","만나아요","만나어요","만너요"],"찍다":["찍어요","찍아요","찌거요","찍해요"],"읽다":["읽어요","읽아요","일어요","익어요"],"쓰다":["써요","쓰어요","쓰아요","쏴요"],"듣다":["들어요","듣어요","듣아요","들아요"],"말하다":["말해요","말하아요","말하요","말허요"],"공부하다":["공부해요","공부하아요","공부하요","공부허요"],"전화하다":["전화해요","전화하아요","전화하요","전화허요"],"여행하다":["여행해요","여행하아요","여행하요","여행허요"],"버리다":["버려요","버리아요","버리요","버러요"],"자다":["자요","자아요","자어요","저요"],"일어나다":["일어나요","일어나아요","일어나어요","일어너요"],"주다":["줘요","주아요","주요","쥐요"],"받다":["받아요","받어요","발아요","받해요"],"보내다":["보내요","보내아요","보내해요","보나요"],"앉다":["앉아요","앉어요","안자요","앉해요"],"일어서다":["일어서요","일어서아요","일어서어요","일어사요"],"걷다":["걸어요","걷어요","걷아요","걸아요"],"쉬다":["쉬어요","쉬아요","셔요","쉬요"],"일하다":["일해요","일하아요","일하요","일허요"],"쇼핑하다":["쇼핑해요","쇼핑하아요","쇼핑하요","쇼핑허요"],"청소하다":["청소해요","청소하아요","청소하요","청소허요"],"샤워하다":["샤워해요","샤워하아요","샤워하요","샤워허요"],"결혼하다":["결혼해요","결혼하아요","결혼하요","결혼허요"],"노래하다":["노래해요","노래하아요","노래하요","노래허요"],"요리하다":["요리해요","요리하아요","요리하요","요리허요"],"크다":["커요","크어요","크아요","카요"],"작다":["작아요","작어요","자가요","작해요"],"길다":["길어요","길아요","기러요","기어요"],"짧다":["짧아요","짧어요","짤바요","짧해요"],"많다":["많아요","많어요","마나요","많해요"],"적다":["적어요","적아요","저거요","적해요"],"높다":["높아요","높어요","노파요","높해요"],"낮다":["낮아요","낮어요","나자요","낮해요"],"빠르다":["빨라요","빠르어요","빠러요","빠르아요"],"느리다":["느려요","느리아요","느리요","느러요"],"재미있다":["재미있어요","재미있아요","재미이써요","재미있해요"],"재미없다":["재미없어요","재미없아요","재미업서요","재미없해요"],"비싸다":["비싸요","비싸아요","비싸어요","비써요"],"싸다":["싸요","싸아요","싸어요","써요"],"어렵다":["어려워요","어렵어요","어려버요","어려와요"],"쉽다":["쉬워요","쉽어요","쉬버요","쉬와요"],"넓다":["넓어요","넓아요","널버요","넓해요"],"좁다":["좁아요","좁어요","조바요","좁해요"],"멀다":["멀어요","멀아요","머러요","머요"],"가깝다":["가까워요","가깝아요","가까바요","가까와요"],"춥다":["추워요","춥어요","추버요","추와요"],"덥다":["더워요","덥어요","더버요","더와요"],"시원하다":["시원해요","시원하아요","시원하요","시원허요"],"따뜻하다":["따뜻해요","따뜻하아요","따뜻하요","따뜻허요"],"좋다":["좋아요","좋어요","조아요","좋해요"],"나쁘다":["나빠요","나쁘어요","나쁘아요","나뻐요"],"행복하다":["행복해요","행복하아요","행복하요","행복허요"],"맵다":["매워요","맵어요","매버요","매와요"],"차갑다":["차가워요","차갑아요","차가바요","차가와요"],"뜨겁다":["뜨거워요","뜨겁어요","뜨거버요","뜨거와요"],"맛있다":["맛있어요","맛있아요","마시써요","맛있해요"],"맛없다":["맛없어요","맛없아요","마섭서요","맛없해요"]};
+SETS.push(['동사 - 아/어요/해요',SETS[1][1],1],['형용사 - 아/어요/해요',SETS[0][1],1]);
+let W=SETS[0][1],conj=0,cur=0;
 const LANGS=["English","Tiếng Việt","中文","Монгол"];
 let lang=1;
 const app=document.getElementById("app");
@@ -110,22 +112,26 @@ function menu(){
  app.replaceChildren(el("h1","한국어 word practice"),el("p","Pick 1 of 4. Words you miss come back until you get them."),
  );
  const sets=el("div","","langs");
- SETS.forEach(([n,list])=>{const b=btn(n,()=>{W=list;menu()},W===list?"on":"");b.setAttribute("aria-pressed",W===list);sets.append(b)});
+ SETS.forEach(([n,list])=>{const b=btn(n,()=>{cur=SETS.findIndex(x=>x[0]===n);W=list;conj=SETS[cur][2]|0;menu()},cur===SETS.findIndex(x=>x[0]===n)?"on":"");b.setAttribute("aria-pressed",b.className==="on");sets.append(b)});
  const pick=el("div","","langs");
  LANGS.forEach((n,i)=>{const b=btn(n,()=>{lang=i+1;menu()},lang===i+1?"on":"");b.setAttribute("aria-pressed",lang===i+1);pick.append(b)});
- app.append(sets,pick,btn("Korean → "+LANGS[lang-1],()=>start(W,0),"go"),btn(LANGS[lang-1]+" → Korean",()=>start(W,1),"go"));
+ app.append(sets,pick,btn(conj?"Dictionary form → Present":"Korean → "+LANGS[lang-1],()=>start(W,0),"go"),btn(conj?"Present → Dictionary form":LANGS[lang-1]+" → Korean",()=>start(W,1),"go"));
 }
 function start(words,d){dir=d;queue=mix(words);total=queue.length;done=0;first=0;missed=new Set();ask()}
 function ask(){
  if(!queue.length)return end();
  const w=queue[0],q=dir?lang:0,a=dir?0:lang;
- const card=el("div","","card");card.append(el("div",w[q],"word"));
+ const card=el("div","","card");const face=el("div");face.append(el("div",conj?(dir?C[w[0]][0]:w[0]):w[q],"word"));
+ if(conj)face.append(el("p",w[lang]));
+ card.append(face);
  const opts=el("div","","opts");
- const choices=mix([w,...mix(W.filter(x=>x!==w)).slice(0,3)]);
+ const others=mix(W.filter(x=>x!==w)).slice(0,3);
+ const right=conj?(dir?w[0]:C[w[0]][0]):w[a];
+ const choices=mix(conj&&!dir?C[w[0]]:[right,...others.map(x=>x[conj?0:a])]);
  const next=btn("Next",ask,"go");next.hidden=true;
- choices.forEach(c=>opts.append(btn(c[a],e=>{
-  const ok=c===w;
-  [...opts.children].forEach((b,i)=>{b.disabled=true;if(choices[i]===w)b.className="right"});
+ choices.forEach(c=>opts.append(btn(c,e=>{
+  const ok=c===right;
+  [...opts.children].forEach((b,i)=>{b.disabled=true;if(choices[i]===right)b.className="right"});
   queue.shift();
   if(ok){done++;if(!missed.has(w))first++}
   else{e.target.className="wrong";missed.add(w);queue.splice(Math.min(3,queue.length),0,w)}
@@ -137,7 +143,7 @@ function ask(){
 function end(){
  app.replaceChildren(el("h1",`${first} of ${total} right on the first try`));
  if(missed.size){
-  const ul=el("ul");missed.forEach(w=>ul.append(el("li",`${w[0]}: ${w[lang]}`)));
+  const ul=el("ul");missed.forEach(w=>ul.append(el("li",`${w[0]}${conj?" → "+C[w[0]][0]:""}: ${w[lang]}`)));
   app.append(el("p","Words to review:"),ul,btn("Practice missed words",()=>start([...missed],dir),"go"));
  }else app.append(el("p","완벽해요! Perfect round."));
  app.append(btn("Back to menu",menu,"go"));
