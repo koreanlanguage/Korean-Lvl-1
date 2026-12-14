@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Korean word practice</title>
+<meta name="claude:search" content="A multiple-choice quiz game for memorizing 64 basic Korean verbs and adjectives with English, Vietnamese, Chinese or Mongolian meanings. Pick one of four answers, in either direction; missed words come back until you get them right. Styled like marked workbook paper. A vocabulary flashcard-style game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:light;--bg:#eef2f7;--paper:#fff;--ink:#17253f;--soft:#5a6782;--line:#b9c6da;--red:#cf2e2e;--green:#17734a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101725;--paper:#19233a;--ink:#e8edf7;--soft:#9daac4;--line:#3a4a6b;--red:#ff7b72;--green:#63cf9b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101725;--paper:#19233a;--ink:#e8edf7;--soft:#9daac4;--line:#3a4a6b;--red:#ff7b72;--green:#63cf9b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Gowun Dodum",system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:16px}
+h1{font-size:1.25rem;margin:0 0 4px}
+p{margin:4px 0;color:var(--soft)}
+.card{position:relative;margin:14px 0;height:190px;background:var(--paper);border:2px solid var(--ink);display:grid;place-items:center;text-align:center;padding:12px}
+.word{font-size:2.6rem;font-weight:700}
+.mark{position:absolute;inset:0;display:grid;place-items:center;font-size:11rem;line-height:1;color:var(--red);opacity:.45;pointer-events:none}
+.opts{display:grid;gap:10px}
+button{font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:14px;min-height:54px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.opts button:disabled{cursor:default}
+.right{border:3px solid var(--green);color:var(--green)!important;font-weight:700}
+.wrong{border:3px solid var(--red);color:var(--red)!important;text-decoration:line-through}
+.go{width:100%;margin-top:12px;background:var(--ink);color:var(--paper);border-color:var(--ink)}
+ul{padding-left:18px}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.langs .on{border:3px solid var(--ink);font-weight:700}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const P=s=>s.split("\n").map(s=>s.split(":"));
+const SETS=[['형용사 Adjectives',P(`크다:big:to, lớn:大:том
+작다:small:nhỏ:小:жижиг
+길다:long:dài:长:урт
+짧다:short:ngắn:短:богино
+많다:many, a lot:nhiều:多:олон, их
+적다:few, little:ít:少:цөөн, бага
+높다:high:cao:高:өндөр
+낮다:low:thấp:低:нам
+빠르다:fast:nhanh:快:хурдан
+느리다:slow:chậm:慢:удаан
+재미있다:fun, interesting:thú vị, vui:有趣:сонирхолтой, хөгжилтэй
+재미없다:boring:chán:无聊:уйтгартай
+비싸다:expensive:đắt:贵:үнэтэй
+싸다:cheap:rẻ:便宜:хямд
+어렵다:difficult:khó:难:хэцүү
+쉽다:easy:dễ:容易:амархан
+넓다:wide, spacious:rộng:宽敞:өргөн, уудам
+좁다:narrow, cramped:hẹp, chật:狭窄:нарийн, давчуу
+멀다:far:xa:远:хол
+가깝다:near, close:gần:近:ойр
+춥다:cold (weather):lạnh (thời tiết):冷（天气）:хүйтэн (цаг агаар)
+덥다:hot (weather):nóng (thời tiết):热（天气）:халуун (цаг агаар)
+시원하다:cool, refreshing:mát mẻ:凉爽:сэрүүн
+따뜻하다:warm:ấm áp:暖和:дулаан
+좋다:good:tốt:好:сайн
+나쁘다:bad:xấu:坏:муу
+행복하다:happy:hạnh phúc:幸福:аз жаргалтай
+맵다:spicy:cay:辣:халуун ногоотой
+차갑다:cold (to the touch):lạnh (khi chạm):冰凉（触感）:хүйтэн (хүрэхэд)
+뜨겁다:hot (to the touch):nóng (khi chạm):烫（触感）:халуун (хүрэхэд)
+맛있다:delicious:ngon:好吃:амттай
+맛없다:tastes bad:không ngon:难吃:амтгүй`)],['동사 Verbs',P(`가다:to go:đi:去:явах
+오다:to come:đến:来:ирэх
+사다:to buy:mua:买:худалдаж авах
+먹다:to eat:ăn:吃:идэх
+마시다:to drink:uống:喝:уух
+보다:to see, watch:xem, nhìn:看:үзэх, харах
+만나다:to meet:gặp:见面:уулзах
+찍다:to take (a photo):chụp (ảnh):拍（照）:зураг авах
+읽다:to read:đọc:读:унших
+쓰다:to write:viết:写:бичих
+듣다:to listen, hear:nghe:听:сонсох
+말하다:to speak:nói:说:ярих
+공부하다:to study:học:学习:хичээл хийх
+전화하다:to phone:gọi điện:打电话:утсаар ярих
+여행하다:to travel:du lịch:旅行:аялах
+버리다:to throw away:vứt:扔:хаях
+자다:to sleep:ngủ:睡觉:унтах
+일어나다:to wake up, get up:thức dậy:起床:(унтаад) босох
+주다:to give:cho:给:өгөх
+받다:to receive:nhận:收到:авах
+보내다:to send:gửi:寄，发送:илгээх
+앉다:to sit:ngồi:坐:суух
+일어서다:to stand up:đứng dậy:站起来:(суудлаас) босох
+걷다:to walk:đi bộ:走路:алхах
+쉬다:to rest:nghỉ ngơi:休息:амрах
+일하다:to work:làm việc:工作:ажиллах
+쇼핑하다:to shop:mua sắm:购物:дэлгүүр хэсэх
+청소하다:to clean:dọn dẹp:打扫:цэвэрлэх
+샤워하다:to shower:tắm vòi sen:洗澡:шүршүүрт орох
+결혼하다:to marry:kết hôn:结婚:гэрлэх
+노래하다:to sing:hát:唱歌:дуулах
+요리하다:to cook:nấu ăn:做饭:хоол хийх`)]];
+let W=SETS[0][1];
+const LANGS=["English","Tiếng Việt","中文","Монгол"];
+let lang=1;
+const app=document.getElementById("app");
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let queue,total,done,first,missed,dir;
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,cls){const b=el("button",text,cls);b.onclick=fn;return b}
+function menu(){
+ app.replaceChildren(el("h1","한국어 word practice"),el("p","Pick 1 of 4. Words you miss come back until you get them."),
+ );
+ const sets=el("div","","langs");
+ SETS.forEach(([n,list])=>{const b=btn(n,()=>{W=list;menu()},W===list?"on":"");b.setAttribute("aria-pressed",W===list);sets.append(b)});
+ const pick=el("div","","langs");
+ LANGS.forEach((n,i)=>{const b=btn(n,()=>{lang=i+1;menu()},lang===i+1?"on":"");b.setAttribute("aria-pressed",lang===i+1);pick.append(b)});
+ app.append(sets,pick,btn("Korean → "+LANGS[lang-1],()=>start(W,0),"go"),btn(LANGS[lang-1]+" → Korean",()=>start(W,1),"go"));
+}
+function start(words,d){dir=d;queue=mix(words);total=queue.length;done=0;first=0;missed=new Set();ask()}
+function ask(){
+ if(!queue.length)return end();
+ const w=queue[0],q=dir?lang:0,a=dir?0:lang;
+ const card=el("div","","card");card.append(el("div",w[q],"word"));
+ const opts=el("div","","opts");
+ const choices=mix([w,...mix(W.filter(x=>x!==w)).slice(0,3)]);
+ const next=btn("Next",ask,"go");next.hidden=true;
+ choices.forEach(c=>opts.append(btn(c[a],e=>{
+  const ok=c===w;
+  [...opts.children].forEach((b,i)=>{b.disabled=true;if(choices[i]===w)b.className="right"});
+  queue.shift();
+  if(ok){done++;if(!missed.has(w))first++}
+  else{e.target.className="wrong";missed.add(w);queue.splice(Math.min(3,queue.length),0,w)}
+  card.append(el("div",ok?"○":"／","mark"));
+  next.hidden=false;next.focus();
+ })));
+ app.replaceChildren(el("p",`Learned ${done} of ${total}`),card,opts,next,btn("Menu",menu,"go"));
+}
+function end(){
+ app.replaceChildren(el("h1",`${first} of ${total} right on the first try`));
+ if(missed.size){
+  const ul=el("ul");missed.forEach(w=>ul.append(el("li",`${w[0]}: ${w[lang]}`)));
+  app.append(el("p","Words to review:"),ul,btn("Practice missed words",()=>start([...missed],dir),"go"));
+ }else app.append(el("p","완벽해요! Perfect round."));
+ app.append(btn("Back to menu",menu,"go"));
+}
+menu();
+</script>
+</body>
+</html>
