@@ -16,7 +16,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Gowun Dodum",
 main{max-width:460px;margin:auto;padding:16px}
 h1{font-size:1.25rem;margin:0 0 4px}
 p{margin:4px 0;color:var(--soft)}
-.card{position:relative;margin:14px 0;height:190px;background:var(--paper);border:2px solid var(--ink);display:grid;place-items:center;text-align:center;padding:12px}
+.card{position:relative;margin:14px 0;min-height:190px;background:var(--paper);border:2px solid var(--ink);display:grid;place-items:center;text-align:center;padding:12px}
 .word{font-size:2.6rem;font-weight:700}
 .mark{position:absolute;inset:0;display:grid;place-items:center;font-size:11rem;line-height:1;color:var(--red);opacity:.45;pointer-events:none}
 .opts{display:grid;gap:10px}
@@ -27,6 +27,11 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .wrong{border:3px solid var(--red);color:var(--red)!important;text-decoration:line-through}
 .go{width:100%;margin-top:12px;background:var(--ink);color:var(--paper);border-color:var(--ink)}
 ul{padding-left:18px}
+.pic{font-size:4.5rem;line-height:1.15}
+.pic svg{width:84px;height:84px}
+.row{display:flex;gap:14px;align-items:center;background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:8px 14px;margin-top:8px}
+.row .pic{font-size:3rem;width:64px;text-align:center}
+.row .pic svg{width:60px;height:60px}
 .langs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
 .langs .on{border:3px solid var(--ink);font-weight:700}
 </style>
@@ -100,7 +105,12 @@ const SETS=[['형용사 Adjectives',P(`크다:big:to, lớn:大:том
 요리하다:to cook:nấu ăn:做饭:хоол хийх`)]];
 const C={"가다":["가요","가아요","가어요","거요"],"오다":["와요","오어요","오요","워요"],"사다":["사요","사아요","사어요","서요"],"먹다":["먹어요","먹아요","머어요","먹해요"],"마시다":["마셔요","마시아요","마시요","마샤요"],"보다":["봐요","보어요","보요","붜요"],"만나다":["만나요","만나아요","만나어요","만너요"],"찍다":["찍어요","찍아요","찌거요","찍해요"],"읽다":["읽어요","읽아요","일어요","익어요"],"쓰다":["써요","쓰어요","쓰아요","쏴요"],"듣다":["들어요","듣어요","듣아요","들아요"],"말하다":["말해요","말하아요","말하요","말허요"],"공부하다":["공부해요","공부하아요","공부하요","공부허요"],"전화하다":["전화해요","전화하아요","전화하요","전화허요"],"여행하다":["여행해요","여행하아요","여행하요","여행허요"],"버리다":["버려요","버리아요","버리요","버러요"],"자다":["자요","자아요","자어요","저요"],"일어나다":["일어나요","일어나아요","일어나어요","일어너요"],"주다":["줘요","주아요","주요","쥐요"],"받다":["받아요","받어요","발아요","받해요"],"보내다":["보내요","보내아요","보내해요","보나요"],"앉다":["앉아요","앉어요","안자요","앉해요"],"일어서다":["일어서요","일어서아요","일어서어요","일어사요"],"걷다":["걸어요","걷어요","걷아요","걸아요"],"쉬다":["쉬어요","쉬아요","셔요","쉬요"],"일하다":["일해요","일하아요","일하요","일허요"],"쇼핑하다":["쇼핑해요","쇼핑하아요","쇼핑하요","쇼핑허요"],"청소하다":["청소해요","청소하아요","청소하요","청소허요"],"샤워하다":["샤워해요","샤워하아요","샤워하요","샤워허요"],"결혼하다":["결혼해요","결혼하아요","결혼하요","결혼허요"],"노래하다":["노래해요","노래하아요","노래하요","노래허요"],"요리하다":["요리해요","요리하아요","요리하요","요리허요"],"크다":["커요","크어요","크아요","카요"],"작다":["작아요","작어요","자가요","작해요"],"길다":["길어요","길아요","기러요","기어요"],"짧다":["짧아요","짧어요","짤바요","짧해요"],"많다":["많아요","많어요","마나요","많해요"],"적다":["적어요","적아요","저거요","적해요"],"높다":["높아요","높어요","노파요","높해요"],"낮다":["낮아요","낮어요","나자요","낮해요"],"빠르다":["빨라요","빠르어요","빠러요","빠르아요"],"느리다":["느려요","느리아요","느리요","느러요"],"재미있다":["재미있어요","재미있아요","재미이써요","재미있해요"],"재미없다":["재미없어요","재미없아요","재미업서요","재미없해요"],"비싸다":["비싸요","비싸아요","비싸어요","비써요"],"싸다":["싸요","싸아요","싸어요","써요"],"어렵다":["어려워요","어렵어요","어려버요","어려와요"],"쉽다":["쉬워요","쉽어요","쉬버요","쉬와요"],"넓다":["넓어요","넓아요","널버요","넓해요"],"좁다":["좁아요","좁어요","조바요","좁해요"],"멀다":["멀어요","멀아요","머러요","머요"],"가깝다":["가까워요","가깝아요","가까바요","가까와요"],"춥다":["추워요","춥어요","추버요","추와요"],"덥다":["더워요","덥어요","더버요","더와요"],"시원하다":["시원해요","시원하아요","시원하요","시원허요"],"따뜻하다":["따뜻해요","따뜻하아요","따뜻하요","따뜻허요"],"좋다":["좋아요","좋어요","조아요","좋해요"],"나쁘다":["나빠요","나쁘어요","나쁘아요","나뻐요"],"행복하다":["행복해요","행복하아요","행복하요","행복허요"],"맵다":["매워요","맵어요","매버요","매와요"],"차갑다":["차가워요","차갑아요","차가바요","차가와요"],"뜨겁다":["뜨거워요","뜨겁어요","뜨거버요","뜨거와요"],"맛있다":["맛있어요","맛있아요","마시써요","맛있해요"],"맛없다":["맛없어요","맛없아요","마섭서요","맛없해요"]};
 SETS.push(['동사 - 아/어요/해요',SETS[1][1],1],['형용사 - 아/어요/해요',SETS[0][1],1]);
-let W=SETS[0][1],conj=0,cur=0;
+const VOC=[["물건 Objects",[["컴퓨터","computer","máy tính","电脑","компьютер","💻"],["화장지 / 휴지","toilet paper","giấy vệ sinh","卫生纸","ариун цэврийн цаас","🧻"],["가방","bag","túi, cặp","包","цүнх","👜"],["물병","water bottle","chai nước","水瓶","усны сав","@bottle"],["휴대전화","mobile phone","điện thoại di động","手机","гар утас","📱"],["지갑","wallet","ví","钱包","түрийвч","👛"],["교통카드","transportation card","thẻ giao thông","交通卡","тээврийн карт","@tcard"],["칠판","blackboard","bảng đen","黑板","самбар","@board"],["시계","clock","đồng hồ","钟表","цаг","🕒"],["공책","notebook","vở","笔记本","дэвтэр","📓"],["가족 사진","family photo","ảnh gia đình","全家福","гэр бүлийн зураг","@family"],["필통","pencil case","hộp bút","笔袋","үзэгний сав","@pcase"],["볼펜","ballpoint pen","bút bi","圆珠笔","бал","🖊️"],["주사위","dice","xúc xắc","骰子","шоо","🎲"],["안경","glasses","kính mắt","眼镜","нүдний шил","👓"],["리본","ribbon","nơ, ruy băng","蝴蝶结","тууз","🎀"],["열쇠","key","chìa khóa","钥匙","түлхүүр","🔑"],["풍차","windmill","cối xay gió","风车","салхин тээрэм","@mill"]]],["동물 Animals",[["토끼","rabbit","con thỏ","兔子","туулай","🐇"],["원숭이","monkey","con khỉ","猴子","сармагчин","🐒"],["낙타","camel","lạc đà","骆驼","тэмээ","🐫"]]],["교통수단 Transport",[["비행기","airplane","máy bay","飞机","онгоц","✈️"],["택시","taxi","taxi","出租车","такси","🚕"],["소방차","fire truck","xe cứu hỏa","消防车","галын машин","🚒"]]],["음식 Food",[["바나나","banana","chuối","香蕉","гадил","🍌"],["망고","mango","xoài","芒果","манго","🥭"],["파인애플","pineapple","dứa, thơm","菠萝","хан боргоцой","🍍"],["생선","fish","cá","鱼","загас","🐟"],["딸기","strawberry","dâu tây","草莓","гүзээлзгэнэ","🍓"]]],["장소 Places",[["집","house","nhà","家","гэр","🏠"],["도서관","library","thư viện","图书馆","номын сан","@library"],["병원","hospital","bệnh viện","医院","эмнэлэг","🏥"],["박물관","museum","bảo tàng","博物馆","музей","🏛️"],["영화관","cinema","rạp chiếu phim","电影院","кино театр","🎦"],["은행","bank","ngân hàng","银行","банк","🏦"],["편의점","convenience store","cửa hàng tiện lợi","便利店","24 цагийн дэлгүүр","🏪"],["화장실","restroom","nhà vệ sinh","洗手间","бие засах газар","🚻"],["교실","classroom","phòng học","教室","анги","@class"],["휴게실","lounge","phòng nghỉ","休息室","амралтын өрөө","🛋️"],["지하철역","subway station","ga tàu điện ngầm","地铁站","метроны буудал","🚇"],["우체국","post office","bưu điện","邮局","шуудан","🏤"],["미용실","hair salon","tiệm làm tóc","美发店","үсчин","💇"],["꽃집 / 꽃가게","flower shop","tiệm hoa","花店","цэцгийн дэлгүүр","💐"],["식당","restaurant","nhà hàng","餐厅","хоолны газар","🍽️"]]]];
+const ART={"bottle":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"26\" y=\"3\" width=\"12\" height=\"8\" rx=\"2\" fill=\"#1c5fa8\"/><rect x=\"20\" y=\"11\" width=\"24\" height=\"50\" rx=\"8\" fill=\"#69b7ea\"/><rect x=\"20\" y=\"28\" width=\"24\" height=\"16\" rx=\"0\" fill=\"#fff\"/><path d=\"M32 31q6 8 0 10q-6-2 0-10\" fill=\"#2f86cf\" stroke=\"none\" stroke-width=\"0\" stroke-linecap=\"round\"/></svg>","tcard":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"4\" y=\"13\" width=\"56\" height=\"38\" rx=\"5\" fill=\"#1f9d72\"/><rect x=\"11\" y=\"22\" width=\"22\" height=\"18\" rx=\"4\" fill=\"#fff\"/><rect x=\"14\" y=\"25\" width=\"16\" height=\"7\" rx=\"0\" fill=\"#1f9d72\"/><circle cx=\"16\" cy=\"41\" r=\"3\" fill=\"#222\"/><circle cx=\"28\" cy=\"41\" r=\"3\" fill=\"#222\"/><path d=\"M40 27q5 5 0 10M45 23q9 9 0 18M50 19q13 13 0 26\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>","board":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"3\" y=\"10\" width=\"58\" height=\"40\" rx=\"2\" fill=\"#a8743f\"/><rect x=\"7\" y=\"14\" width=\"50\" height=\"32\" rx=\"0\" fill=\"#245c43\"/><path d=\"M13 22h22M13 29h34M13 36h16\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/><rect x=\"8\" y=\"50\" width=\"48\" height=\"4\" rx=\"0\" fill=\"#7d532b\"/><rect x=\"40\" y=\"47\" width=\"9\" height=\"3\" rx=\"0\" fill=\"#fff\"/></svg>","family":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"4\" y=\"8\" width=\"56\" height=\"48\" rx=\"3\" fill=\"#b07a3c\"/><rect x=\"9\" y=\"13\" width=\"46\" height=\"38\" rx=\"0\" fill=\"#cfe8f7\"/><circle cx=\"21\" cy=\"25\" r=\"6\" fill=\"#f1c29b\"/><path d=\"M12 51v-10q9-14 18 0v10\" fill=\"#35629c\" stroke=\"none\" stroke-width=\"0\" stroke-linecap=\"round\"/><circle cx=\"43\" cy=\"25\" r=\"6\" fill=\"#f1c29b\"/><path d=\"M34 51v-10q9-14 18 0v10\" fill=\"#c4506b\" stroke=\"none\" stroke-width=\"0\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"35\" r=\"5\" fill=\"#f1c29b\"/><path d=\"M25 51v-4q7-11 14 0v4\" fill=\"#e6a623\" stroke=\"none\" stroke-width=\"0\" stroke-linecap=\"round\"/></svg>","pcase":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M14 30l6-22l8 2l-5 22\" fill=\"#f3c33c\" stroke=\"none\" stroke-width=\"0\" stroke-linecap=\"round\"/><path d=\"M20 8l5-5l3 7\" fill=\"#e8b890\" stroke=\"none\" stroke-width=\"0\" stroke-linecap=\"round\"/><rect x=\"34\" y=\"8\" width=\"7\" height=\"24\" rx=\"2\" fill=\"#d9534f\"/><rect x=\"5\" y=\"26\" width=\"54\" height=\"30\" rx=\"10\" fill=\"#4a78c2\"/><path d=\"M10 35h44\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"/><rect x=\"46\" y=\"33\" width=\"5\" height=\"11\" rx=\"2\" fill=\"#ddd\"/></svg>","mill":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M23 62l4-36h10l4 36z\" fill=\"#a86b4c\" stroke=\"none\" stroke-width=\"0\" stroke-linecap=\"round\"/><path d=\"M22 27l10-10l10 10z\" fill=\"#6b3f2a\" stroke=\"none\" stroke-width=\"0\" stroke-linecap=\"round\"/><rect x=\"29\" y=\"47\" width=\"6\" height=\"15\" rx=\"3\" fill=\"#4a2c1c\"/><path d=\"M11 6L53 48M53 6L11 48\" fill=\"none\" stroke=\"#8a6a45\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M11 6l8-3l10 17l-4 4zM53 6l3 8l-17 10l-4-4zM53 48l-8 3l-10-17l4-4zM11 48l-3-8l17-10l4 4z\" fill=\"#e9dfc4\" stroke=\"#8a6a45\" stroke-width=\"1\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"27\" r=\"3\" fill=\"#333\"/></svg>","library":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"5\" y=\"4\" width=\"54\" height=\"56\" rx=\"2\" fill=\"#8a5a33\"/><rect x=\"9\" y=\"8\" width=\"46\" height=\"22\" rx=\"0\" fill=\"#f2e3c6\"/><rect x=\"9\" y=\"34\" width=\"46\" height=\"22\" rx=\"0\" fill=\"#f2e3c6\"/><rect x=\"11\" y=\"10\" width=\"5\" height=\"20\" rx=\"0\" fill=\"#c8443c\"/><rect x=\"18\" y=\"12\" width=\"5\" height=\"18\" rx=\"0\" fill=\"#2f6fb0\"/><rect x=\"25\" y=\"14\" width=\"5\" height=\"16\" rx=\"0\" fill=\"#2d8a5b\"/><rect x=\"32\" y=\"10\" width=\"5\" height=\"20\" rx=\"0\" fill=\"#e0a020\"/><rect x=\"39\" y=\"12\" width=\"5\" height=\"18\" rx=\"0\" fill=\"#7a4ea3\"/><rect x=\"46\" y=\"14\" width=\"5\" height=\"16\" rx=\"0\" fill=\"#c8443c\"/><rect x=\"11\" y=\"36\" width=\"5\" height=\"20\" rx=\"0\" fill=\"#c8443c\"/><rect x=\"18\" y=\"38\" width=\"5\" height=\"18\" rx=\"0\" fill=\"#2f6fb0\"/><rect x=\"25\" y=\"40\" width=\"5\" height=\"16\" rx=\"0\" fill=\"#2d8a5b\"/><rect x=\"32\" y=\"36\" width=\"5\" height=\"20\" rx=\"0\" fill=\"#e0a020\"/><rect x=\"39\" y=\"38\" width=\"5\" height=\"18\" rx=\"0\" fill=\"#7a4ea3\"/><rect x=\"46\" y=\"40\" width=\"5\" height=\"16\" rx=\"0\" fill=\"#c8443c\"/></svg>","class":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"2\" y=\"4\" width=\"60\" height=\"56\" rx=\"3\" fill=\"#f3e6cc\"/><rect x=\"14\" y=\"9\" width=\"36\" height=\"17\" rx=\"0\" fill=\"#245c43\"/><path d=\"M19 15h16M19 20h24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><rect x=\"8\" y=\"31\" width=\"16\" height=\"5\" rx=\"1\" fill=\"#b9793f\"/><path d=\"M10 36v7M22 36v7\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\" stroke-linecap=\"round\"/><rect x=\"13\" y=\"39\" width=\"6\" height=\"3\" rx=\"0\" fill=\"#3d6ea8\"/><rect x=\"8\" y=\"46\" width=\"16\" height=\"5\" rx=\"1\" fill=\"#b9793f\"/><path d=\"M10 51v7M22 51v7\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\" stroke-linecap=\"round\"/><rect x=\"13\" y=\"54\" width=\"6\" height=\"3\" rx=\"0\" fill=\"#3d6ea8\"/><rect x=\"40\" y=\"31\" width=\"16\" height=\"5\" rx=\"1\" fill=\"#b9793f\"/><path d=\"M42 36v7M54 36v7\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\" stroke-linecap=\"round\"/><rect x=\"45\" y=\"39\" width=\"6\" height=\"3\" rx=\"0\" fill=\"#3d6ea8\"/><rect x=\"40\" y=\"46\" width=\"16\" height=\"5\" rx=\"1\" fill=\"#b9793f\"/><path d=\"M42 51v7M54 51v7\" fill=\"none\" stroke=\"#555\" stroke-width=\"2\" stroke-linecap=\"round\"/><rect x=\"45\" y=\"54\" width=\"6\" height=\"3\" rx=\"0\" fill=\"#3d6ea8\"/></svg>"};
+const ALL=VOC.flatMap(g=>g[1]);
+VOC.unshift(['전체 All words',ALL]);
+let W=SETS[0][1],conj=0,cur=0,voc=0,vcur=0,img=true;
+function pic(w){const d=el("div","","pic");d.setAttribute("aria-hidden","true");if(w[5][0]==="@")d.innerHTML=ART[w[5].slice(1)];else d.textContent=w[5];return d}
 const LANGS=["English","Tiếng Việt","中文","Монгол"];
 let lang=1;
 const app=document.getElementById("app");
@@ -108,24 +118,38 @@ const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)
 let queue,total,done,first,missed,dir;
 function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function btn(text,fn,cls){const b=el("button",text,cls);b.onclick=fn;return b}
+function group(items){
+ const g=el("div","","langs");
+ items.forEach(([label,on,fn])=>{const b=btn(label,()=>{fn();menu()},on?"on":"");b.setAttribute("aria-pressed",on);g.append(b)});
+ return g;
+}
 function menu(){
- app.replaceChildren(el("h1","한국어 word practice"),el("p","Pick 1 of 4. Words you miss come back until you get them."),
- );
- const sets=el("div","","langs");
- SETS.forEach(([n,list])=>{const b=btn(n,()=>{cur=SETS.findIndex(x=>x[0]===n);W=list;conj=SETS[cur][2]|0;menu()},cur===SETS.findIndex(x=>x[0]===n)?"on":"");b.setAttribute("aria-pressed",b.className==="on");sets.append(b)});
- const pick=el("div","","langs");
- LANGS.forEach((n,i)=>{const b=btn(n,()=>{lang=i+1;menu()},lang===i+1?"on":"");b.setAttribute("aria-pressed",lang===i+1);pick.append(b)});
- app.append(sets,pick,btn(conj?"Dictionary form → Present":"Korean → "+LANGS[lang-1],()=>start(W,0),"go"),btn(conj?"Present → Dictionary form":LANGS[lang-1]+" → Korean",()=>start(W,1),"go"));
+ if(voc){W=VOC[vcur][1];conj=0}else{W=SETS[cur][1];conj=SETS[cur][2]|0}
+ const L=LANGS[lang-1];
+ app.replaceChildren(el("h1","한국어 practice"),el("p","Pick 1 of 4. Words you miss come back until you get them."),
+  group([["동사·형용사 Verbs & adjectives",!voc,()=>voc=0],["어휘 Vocabulary",!!voc,()=>voc=1]]),
+  group(voc?VOC.map((x,i)=>[x[0],i===vcur,()=>vcur=i]):SETS.map((x,i)=>[x[0],i===cur,()=>cur=i])),
+  group(LANGS.map((n,i)=>[n,lang===i+1,()=>lang=i+1])),
+  btn(conj?"Dictionary form → Present":"Korean → "+L,()=>start(W,0),"go"),
+  btn(conj?"Present → Dictionary form":L+" → Korean",()=>start(W,1),"go"));
+ if(voc){const t=group([["🖼️ Quiz images: "+(img?"ON":"OFF"),img,()=>img=!img]]);t.style="grid-template-columns:1fr";app.append(t)}
+ if(voc)app.append(btn("Picture → Korean",()=>start(W,2),"go"),btn("Review the words",review,"go"));
+}
+function review(){
+ app.replaceChildren(el("h1",VOC[vcur][0]),btn("Menu",menu,"go"));
+ W.forEach(w=>{const row=el("div","","row"),t=el("div");t.append(el("b",w[0]),el("p",w[lang]));row.append(pic(w),t);app.append(row)});
+ app.append(btn("Menu",menu,"go"));
 }
 function start(words,d){dir=d;queue=mix(words);total=queue.length;done=0;first=0;missed=new Set();ask()}
 function ask(){
  if(!queue.length)return end();
- const w=queue[0],q=dir?lang:0,a=dir?0:lang;
- const card=el("div","","card");const face=el("div");face.append(el("div",conj?(dir?C[w[0]][0]:w[0]):w[q],"word"));
+ const w=queue[0],q=dir===1?lang:0,a=dir?0:lang;
+ const card=el("div","","card");const face=el("div");if(voc&&(img||dir===2))face.append(pic(w));
+ if(!(voc&&dir===2))face.append(el("div",conj?(dir?C[w[0]][0]:w[0]):w[q],"word"));
  if(conj)face.append(el("p",w[lang]));
  card.append(face);
  const opts=el("div","","opts");
- const others=mix(W.filter(x=>x!==w)).slice(0,3);
+ const others=mix((voc?ALL:W).filter(x=>x!==w)).slice(0,3);
  const right=conj?(dir?w[0]:C[w[0]][0]):w[a];
  const choices=mix(conj&&!dir?C[w[0]]:[right,...others.map(x=>x[conj?0:a])]);
  const next=btn("Next",ask,"go");next.hidden=true;
