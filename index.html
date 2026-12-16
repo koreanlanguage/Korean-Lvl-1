@@ -151,24 +151,31 @@ function wmenu(){
  app.append(t,btn("Start the test",written,"go"));
 }
 function written(){
- const pool=[...SETS[0][1].map(w=>[w,"형용사 Adjective"]),...SETS[1][1].map(w=>[w,"동사 Verb"]),...VOC.slice(1).flatMap(g=>g[1].map(w=>[w,g[0]]))];
- const qs=mix(pool).slice(0,20);let i=0,score=0;const miss=[];
+ const DISH=["비빔밥","김밥","삼겹살","된장찌개","김치찌개","떡볶이","불고기","갈비탕","삼계탕"];
+ const pool=[...SETS[0][1].map(w=>[w,"형용사 Adjective"]),...SETS[1][1].map(w=>[w,"동사 Verb"]),...VOC.slice(1).flatMap(g=>g[1].map(w=>[w,g[0]]))].filter(x=>!DISH.includes(x[0][0]));
+ const mk=(w,tag)=>{
+  const face=el("div");if(img&&w[5])face.append(pic(w));
+  const word=el("div",w[lang],"word");if(w[lang].length>12)word.style.fontSize="1.8rem";
+  face.append(word,el("p",tag));
+  return {face,ok:pool.filter(x=>x[0][lang]===w[lang]).flatMap(x=>x[0][0].split(" / ")).map(clean),shown:w[lang],ans:w[0]};
+ };
+ const mkNum=()=>{const L=4+Math.floor(Math.random()*6),n=Math.random()<.04?1e9:10**(L-1)+Math.floor(Math.random()*9*10**(L-1)),a=numKo(n),sh=n.toLocaleString("en-US");
+  const face=el("div");face.append(el("div",sh,"word"),el("p","🔢 숫자 Number"));return {face,ok:a.map(clean),shown:sh,ans:a[0]}};
+ const mkTime=()=>{const h=1+Math.floor(Math.random()*12),m=Math.floor(Math.random()*60),a=timeKo(h,m,0),sh=`${h}:${String(m).padStart(2,"0")}`;
+  const face=el("div");face.innerHTML=clock(h,m,null);face.append(el("p","🕒 시간 Time"));return {face,ok:a.map(clean),shown:sh,ans:a[0]}};
+ const qs=mix([...mix(pool).slice(0,16).map(x=>mk(x[0],x[1])),mkNum(),mkNum(),mkTime(),mkTime()]);
+ let i=0,score=0;const miss=[];
  const next=()=>{
   if(i===20)return fin();
-  const [w,tag]=qs[i];
-  const ok=pool.filter(x=>x[0][lang]===w[lang]).flatMap(x=>x[0][0].split(" / ")).map(clean);
-  const card=el("div","","card"),face=el("div");
-  if(img&&w[5])face.append(pic(w));
-  const word=el("div",w[lang],"word");if(w[lang].length>12)word.style.fontSize="1.8rem";
-  face.append(word,el("p",tag));card.append(face);
+  const q=qs[i],card=el("div","","card");card.append(q.face);
   const inp=el("input");inp.type="text";inp.lang="ko";inp.className="in";inp.setAttribute("autocomplete","off");inp.setAttribute("autocorrect","off");inp.setAttribute("autocapitalize","none");inp.spellcheck=false;inp.placeholder="한국어로 쓰세요";inp.setAttribute("aria-label","Your answer in Korean");
   const msg=el("p"),go=btn("Check",()=>{
    if(go.dataset.done){i++;return next()}
-   const good=ok.includes(clean(inp.value));
+   const good=q.ok.includes(clean(inp.value));
    go.dataset.done=1;go.textContent=i===19?"Finish":"Next";inp.disabled=true;
-   if(good)score++;else miss.push([w[lang],w[0]]);
+   if(good)score++;else miss.push([q.shown,q.ans]);
    card.append(el("div",good?"○":"／","mark"));
-   msg.textContent=(good?"Correct! ":"Not quite. ")+w[0];msg.style.color=good?"var(--green)":"var(--red)";msg.style.fontWeight="700";
+   msg.textContent=(good?"Correct! ":"Not quite. ")+q.ans;msg.style.color=good?"var(--green)":"var(--red)";msg.style.fontWeight="700";
   },"go");
   inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go.click()}};
   app.replaceChildren(el("p",`Question ${i+1} of 20`),card,inp,msg,go,btn("Menu",menu,"go"));inp.focus();
