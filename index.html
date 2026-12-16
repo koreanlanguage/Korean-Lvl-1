@@ -125,10 +125,11 @@ function group(items){
  return g;
 }
 function menu(){
+ if(voc===2)return wmenu();
  if(voc){W=(VOC[vcur]||[0,[]])[1];conj=0}else{W=SETS[cur][1];conj=SETS[cur][2]|0}
  const L=LANGS[lang-1];
  app.replaceChildren(el("h1","한국어 practice"),el("p","Pick 1 of 4. Words you miss come back until you get them."),
-  group([["동사·형용사 Verbs & adjectives",!voc,()=>voc=0],["어휘 Vocabulary",!!voc,()=>voc=1]]),
+  topGroup(),
   group(voc?[...VOC.map(x=>x[0]),"🔢 숫자 Numbers","🕒 시간 Time"].map((n,i)=>[n,i===vcur,()=>vcur=i]):SETS.map((x,i)=>[x[0],i===cur,()=>cur=i])),
   ...(special()?[]:[group(LANGS.map((n,i)=>[n,lang===i+1,()=>lang=i+1])),
   btn(conj?"Dictionary form → Present":"Korean → "+L,()=>start(W,0),"go"),
@@ -141,7 +142,44 @@ function menu(){
  if(voc){const t=group([["🖼️ Quiz images: "+(img?"ON":"OFF"),img,()=>img=!img]]);t.style="grid-template-columns:1fr";app.append(t)}
  if(voc)app.append(btn("Picture → Korean",()=>start(W,2),"go"),btn("Review the words",review,"go"));
 }
-const special=()=>voc&&vcur>=VOC.length;
+const special=()=>voc===1&&vcur>=VOC.length;
+const topGroup=()=>group([["동사·형용사 Verbs & adjectives",voc===0,()=>voc=0],["어휘 Vocabulary",voc===1,()=>voc=1],["✍️ 필기 Written test",voc===2,()=>voc=2]]);
+function wmenu(){
+ app.replaceChildren(el("h1","한국어 practice"),el("p","Written test: 20 random words from every category. Write each one in Korean (verbs and adjectives in the -다 form)."),
+  topGroup(),group(LANGS.map((n,i)=>[n,lang===i+1,()=>lang=i+1])));
+ const t=group([["🖼️ Pictures: "+(img?"ON":"OFF"),img,()=>img=!img]]);t.style="grid-template-columns:1fr";
+ app.append(t,btn("Start the test",written,"go"));
+}
+function written(){
+ const pool=[...SETS[0][1].map(w=>[w,"형용사 Adjective"]),...SETS[1][1].map(w=>[w,"동사 Verb"]),...VOC.slice(1).flatMap(g=>g[1].map(w=>[w,g[0]]))];
+ const qs=mix(pool).slice(0,20);let i=0,score=0;const miss=[];
+ const next=()=>{
+  if(i===20)return fin();
+  const [w,tag]=qs[i];
+  const ok=pool.filter(x=>x[0][lang]===w[lang]).flatMap(x=>x[0][0].split(" / ")).map(clean);
+  const card=el("div","","card"),face=el("div");
+  if(img&&w[5])face.append(pic(w));
+  const word=el("div",w[lang],"word");if(w[lang].length>12)word.style.fontSize="1.8rem";
+  face.append(word,el("p",tag));card.append(face);
+  const inp=el("input");inp.type="text";inp.lang="ko";inp.className="in";inp.setAttribute("autocomplete","off");inp.setAttribute("autocorrect","off");inp.setAttribute("autocapitalize","none");inp.spellcheck=false;inp.placeholder="한국어로 쓰세요";inp.setAttribute("aria-label","Your answer in Korean");
+  const msg=el("p"),go=btn("Check",()=>{
+   if(go.dataset.done){i++;return next()}
+   const good=ok.includes(clean(inp.value));
+   go.dataset.done=1;go.textContent=i===19?"Finish":"Next";inp.disabled=true;
+   if(good)score++;else miss.push([w[lang],w[0]]);
+   card.append(el("div",good?"○":"／","mark"));
+   msg.textContent=(good?"Correct! ":"Not quite. ")+w[0];msg.style.color=good?"var(--green)":"var(--red)";msg.style.fontWeight="700";
+  },"go");
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go.click()}};
+  app.replaceChildren(el("p",`Question ${i+1} of 20`),card,inp,msg,go,btn("Menu",menu,"go"));inp.focus();
+ };
+ const fin=()=>{
+  app.replaceChildren(el("h1",`${score} of 20 correct`));
+  if(miss.length){const ul=el("ul");miss.forEach(x=>ul.append(el("li",`${x[0]} → ${x[1]}`)));app.append(el("p","To review:"),ul)}else app.append(el("p","완벽해요! Perfect score."));
+  app.append(btn("New test",written,"go"),btn("Menu",menu,"go"));
+ };
+ next();
+}
 let secs=false;
 const D=["","일","이","삼","사","오","육","칠","팔","구"];
 function g4(g){let o="";[1000,100,10,1].forEach((p,i)=>{const d=Math.floor(g/p)%10;if(d)o+=(d===1&&p>1?"":D[d])+["천","백","십",""][i]});return o}
