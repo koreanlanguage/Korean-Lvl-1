@@ -27,6 +27,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .wrong{border:3px solid var(--red);color:var(--red)!important;text-decoration:line-through}
 .go{width:100%;margin-top:12px;background:var(--ink);color:var(--paper);border-color:var(--ink)}
 ul{padding-left:18px}
+.in{width:100%;font:inherit;font-size:1.4rem;padding:12px;border:2px solid var(--ink);border-radius:6px;background:var(--paper);color:var(--ink)}
 .pic{font-size:4.5rem;line-height:1.15}
 .pic svg{width:84px;height:84px}
 .row{display:flex;gap:14px;align-items:center;background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:8px 14px;margin-top:8px}
@@ -124,16 +125,76 @@ function group(items){
  return g;
 }
 function menu(){
- if(voc){W=VOC[vcur][1];conj=0}else{W=SETS[cur][1];conj=SETS[cur][2]|0}
+ if(voc){W=(VOC[vcur]||[0,[]])[1];conj=0}else{W=SETS[cur][1];conj=SETS[cur][2]|0}
  const L=LANGS[lang-1];
  app.replaceChildren(el("h1","한국어 practice"),el("p","Pick 1 of 4. Words you miss come back until you get them."),
   group([["동사·형용사 Verbs & adjectives",!voc,()=>voc=0],["어휘 Vocabulary",!!voc,()=>voc=1]]),
-  group(voc?VOC.map((x,i)=>[x[0],i===vcur,()=>vcur=i]):SETS.map((x,i)=>[x[0],i===cur,()=>cur=i])),
-  group(LANGS.map((n,i)=>[n,lang===i+1,()=>lang=i+1])),
+  group(voc?[...VOC.map(x=>x[0]),"🔢 숫자 Numbers","🕒 시간 Time"].map((n,i)=>[n,i===vcur,()=>vcur=i]):SETS.map((x,i)=>[x[0],i===cur,()=>cur=i])),
+  ...(special()?[]:[group(LANGS.map((n,i)=>[n,lang===i+1,()=>lang=i+1])),
   btn(conj?"Dictionary form → Present":"Korean → "+L,()=>start(W,0),"go"),
-  btn(conj?"Present → Dictionary form":L+" → Korean",()=>start(W,1),"go"));
+  btn(conj?"Present → Dictionary form":L+" → Korean",()=>start(W,1),"go")]));
+ if(special()){
+  const t=vcur===VOC.length;
+  app.append(el("p",t?"Write the number in Korean (Sino-Korean, e.g. 천이백삼십사). 5 questions.":"Write the time in Korean words (e.g. 한 시 오십이 분). 5 questions."));
+  if(!t){const g=group([["Seconds (초): "+(secs?"ON":"OFF"),secs,()=>secs=!secs]]);g.style="grid-template-columns:1fr";app.append(g)}
+  app.append(btn("Start",()=>drill(t?"num":"time"),"go"));return}
  if(voc){const t=group([["🖼️ Quiz images: "+(img?"ON":"OFF"),img,()=>img=!img]]);t.style="grid-template-columns:1fr";app.append(t)}
  if(voc)app.append(btn("Picture → Korean",()=>start(W,2),"go"),btn("Review the words",review,"go"));
+}
+const special=()=>voc&&vcur>=VOC.length;
+let secs=false;
+const D=["","일","이","삼","사","오","육","칠","팔","구"];
+function g4(g){let o="";[1000,100,10,1].forEach((p,i)=>{const d=Math.floor(g/p)%10;if(d)o+=(d===1&&p>1?"":D[d])+["천","백","십",""][i]});return o}
+function numKo(n){
+ const e=Math.floor(n/1e8),m=Math.floor(n%1e8/1e4),r=n%1e4;
+ const A=e?(e===1?["억","일억"]:[g4(e)+"억"]):[""],B=m?(m===1?["만","일만"]:[g4(m)+"만"]):[""];
+ return A.flatMap(a=>B.map(b=>a+b+(r?g4(r):"")));
+}
+const NH=["","한","두","세","네","다섯","여섯","일곱","여덟","아홉","열","열한","열두"];
+function timeKo(h,m,s){
+ const base=NH[h]+" 시"+(m?" "+g4(m)+" 분":"")+(s?" "+g4(s)+" 초":""),ok=[base];
+ if(!m&&!s)ok.push(base+" 정각");
+ if(m===30&&!s)ok.push(NH[h]+" 시 반");
+ return ok;
+}
+const clean=t=>t.normalize("NFC").replace(/[\s,.]/g,"");
+function clock(h,m,s){
+ let o='<svg viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="clock" style="color:var(--ink)"><circle cx="100" cy="100" r="94" fill="var(--paper)" stroke="currentColor" stroke-width="4"/>';
+ for(let i=0;i<60;i++){const a=i*6*Math.PI/180,L=i%5?4:9;o+=`<line x1="${100+Math.sin(a)*(90-L)}" y1="${100-Math.cos(a)*(90-L)}" x2="${100+Math.sin(a)*90}" y2="${100-Math.cos(a)*90}" stroke="currentColor" stroke-width="${i%5?1:2.5}"/>`}
+ for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;o+=`<text x="${100+Math.sin(a)*70}" y="${100-Math.cos(a)*70+6}" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">${i}</text>`}
+ const hand=(ang,len,w,col)=>`<line x1="100" y1="100" x2="100" y2="${100-len}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" transform="rotate(${ang} 100 100)"/>`;
+ o+=hand((h%12+m/60+(s||0)/3600)*30,46,7,"currentColor")+hand((m+(s||0)/60)*6,66,4,"currentColor");
+ if(s!==null)o+=hand(s*6,76,2,"var(--red)");
+ return o+'<circle cx="100" cy="100" r="5" fill="currentColor"/></svg>';
+}
+function drill(kind){
+ let i=0,score=0;const miss=[];
+ const next=()=>{
+  if(i===5)return fin();
+  let face,ok,shown;
+  if(kind==="num"){const L=4+Math.floor(Math.random()*6),n=Math.random()<.04?1e9:10**(L-1)+Math.floor(Math.random()*9*10**(L-1));
+   shown=n.toLocaleString("en-US");face=el("div",shown,"word");ok=numKo(n)}
+  else{const h=1+Math.floor(Math.random()*12),m=Math.floor(Math.random()*60),s=secs?Math.floor(Math.random()*60):null;
+   shown=`${h}:${String(m).padStart(2,"0")}${secs?":"+String(s).padStart(2,"0"):""}`;face=el("div");face.innerHTML=clock(h,m,s);ok=timeKo(h,m,s)}
+  const card=el("div","","card");card.append(face);
+  const inp=el("input");inp.type="text";inp.lang="ko";inp.className="in";inp.setAttribute("autocomplete","off");inp.setAttribute("autocorrect","off");inp.setAttribute("autocapitalize","none");inp.spellcheck=false;inp.placeholder="한국어로 쓰세요";inp.setAttribute("aria-label","Your answer in Korean");
+  const msg=el("p"),go=btn("Check",()=>{
+   if(go.dataset.done){i++;return next()}
+   const good=ok.some(a=>clean(a)===clean(inp.value));
+   go.dataset.done=1;go.textContent=i===4?"Finish":"Next";inp.disabled=true;
+   if(good)score++;else miss.push([shown,ok[0]]);
+   card.append(el("div",good?"○":"／","mark"));
+   msg.textContent=(good?"Correct! ":"Not quite. ")+ok[0];msg.style.color=good?"var(--green)":"var(--red)";msg.style.fontWeight="700";
+  },"go");
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go.click()}};
+  app.replaceChildren(el("p",`Question ${i+1} of 5`),card,inp,msg,go,btn("Menu",menu,"go"));inp.focus();
+ };
+ const fin=()=>{
+  app.replaceChildren(el("h1",`${score} of 5 correct`));
+  if(miss.length){const ul=el("ul");miss.forEach(x=>ul.append(el("li",`${x[0]} → ${x[1]}`)));app.append(el("p","To review:"),ul)}else app.append(el("p","완벽해요! Perfect round."));
+  app.append(btn("Play again",()=>drill(kind),"go"),btn("Menu",menu,"go"));
+ };
+ next();
 }
 function review(){
  app.replaceChildren(el("h1",VOC[vcur][0]),btn("Menu",menu,"go"));
