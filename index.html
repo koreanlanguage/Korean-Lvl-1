@@ -28,6 +28,16 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .go{width:100%;margin-top:12px;background:var(--ink);color:var(--paper);border-color:var(--ink)}
 ul{padding-left:18px}
 .in{width:100%;font:inherit;font-size:1.4rem;padding:12px;border:2px solid var(--ink);border-radius:6px;background:var(--paper);color:var(--ink)}
+.ng{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.nc{background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:0;text-align:center;overflow:hidden}
+.nb{display:block;width:100%;min-height:64px;padding:8px 4px;border:0;background:none;border-radius:0;cursor:pointer}
+.nb:active,.nbc:active{background:var(--line)}
+.nbc{display:block;width:100%;min-height:0;padding:6px 2px;border:0;border-top:1.5px solid var(--line);border-radius:0;background:none;cursor:pointer;color:var(--green);font-weight:700;font-size:.8rem}
+.nc small{display:block;color:var(--soft)}
+.nc b{font-size:1.5rem}
+h2{font-size:1.15rem;margin:22px 0 2px}
+h3{font-size:.95rem;margin:14px 0 6px;color:var(--soft)}
+.note{font-size:.9rem;margin-top:10px}
 .pic{font-size:4.5rem;line-height:1.15}
 .pic svg{width:84px;height:84px}
 .row{display:flex;gap:14px;align-items:center;background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:8px 14px;margin-top:8px}
@@ -130,11 +140,12 @@ function menu(){
  const L=LANGS[lang-1];
  app.replaceChildren(el("h1","한국어 practice"),el("p","Pick 1 of 4. Words you miss come back until you get them."),
   topGroup(),
-  group(voc?[...VOC.map(x=>x[0]),"🔢 숫자 Numbers","🕒 시간 Time"].map((n,i)=>[n,i===vcur,()=>vcur=i]):SETS.map((x,i)=>[x[0],i===cur,()=>cur=i])),
+  group(voc?[...VOC.map(x=>x[0]),"🔢 숫자 Numbers","🕒 시간 Time","📖 숫자 복습 Numbers review"].map((n,i)=>[n,i===vcur,()=>vcur=i]):SETS.map((x,i)=>[x[0],i===cur,()=>cur=i])),
   ...(special()?[]:[group(LANGS.map((n,i)=>[n,lang===i+1,()=>lang=i+1])),
   btn(conj?"Dictionary form → Present":"Korean → "+L,()=>start(W,0),"go"),
   btn(conj?"Present → Dictionary form":L+" → Korean",()=>start(W,1),"go")]));
  if(special()){
+  if(vcur===VOC.length+2){app.append(group(LANGS.map((n,i)=>[n,lang===i+1,()=>lang=i+1])),el("p",TR[lang].panel),btn(TR[lang].open,numrev,"go"));return}
   const t=vcur===VOC.length;
   app.append(el("p",t?"Write the number in Korean (Sino-Korean, e.g. 천이백삼십사). 5 questions.":"Write the time in Korean words (e.g. 한 시 오십이 분). 5 questions."));
   if(!t){const g=group([["Seconds (초): "+(secs?"ON":"OFF"),secs,()=>secs=!secs]]);g.style="grid-template-columns:1fr";app.append(g)}
@@ -142,6 +153,40 @@ function menu(){
  if(voc){const t=group([["🖼️ Quiz images: "+(img?"ON":"OFF"),img,()=>img=!img]]);t.style="grid-template-columns:1fr";app.append(t)}
  if(voc)app.append(btn("Picture → Korean",()=>start(W,2),"go"),btn("Review the words",review,"go"));
 }
+function say(t){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";u.rate=.8;
+ const v=speechSynthesis.getVoices().find(v=>v.lang.replace("_","-").toLowerCase().startsWith("ko"));if(v)u.voice=v;
+ speechSynthesis.speak(u);
+}
+function numrev(){
+ const X=TR[lang];
+ const S=[[0,[[1,"일"],[2,"이"],[3,"삼"],[4,"사"],[5,"오"],[6,"육"],[7,"칠"],[8,"팔"],[9,"구"],[10,"십"]]],
+  [1,[[20,"이십"],[30,"삼십"],[40,"사십"],[50,"오십"],[60,"육십"],[70,"칠십"],[80,"팔십"],[90,"구십"],[100,"백"]]],
+  [2,[[1000,"천"],[10000,"만"],[100000,"십만"],[1000000,"백만"],[10000000,"천만"],[100000000,"억"]]]];
+ const N=[[0,[[1,"하나","한"],[2,"둘","두"],[3,"셋","세"],[4,"넷","네"],[5,"다섯"],[6,"여섯"],[7,"일곱"],[8,"여덟"],[9,"아홉"],[10,"열"]]],
+  [1,[[11,"열하나","열한"],[12,"열둘","열두"],[13,"열셋","열세"],[14,"열넷","열네"],[15,"열다섯"],[16,"열여섯"],[17,"열일곱"],[18,"열여덟"],[19,"열아홉"],[20,"스물","스무"],[21,"스물하나","스물한"],[22,"스물둘","스물두"]]],
+  [2,[[30,"서른"],[40,"마흔"],[50,"쉰"],[60,"예순"],[70,"일흔"],[80,"여든"],[90,"아흔"],[100,"백"]]]];
+ const sect=(title,sub,labels,groups,note)=>{
+  const w=el("section");const h=el("h2",title);h.tabIndex=-1;w.append(h,el("p",sub));
+  groups.forEach(([g,items])=>{
+   w.append(el("h3",labels[g]));const grid=el("div","","ng");
+   items.forEach(([n,k,c])=>{const card=el("div","","nc"),m=el("button","","nb");m.append(el("small",n.toLocaleString("en-US")),el("b",k));m.setAttribute("aria-label",n+" "+k);m.onclick=()=>say(k);card.append(m);
+    if(c){const q=el("button",X.ctr+c,"nbc");q.setAttribute("aria-label",c+" 명");q.onclick=()=>say(c+" 명");card.append(q)}grid.append(card)});
+   w.append(grid)});
+  w.append(el("p",note,"note"));
+  return w;
+ };
+ const a=sect(X.st,X.ss,X.sg,S,X.sn),b=sect(X.nt,X.ns,X.ng,N,X.nn);
+ const jump=(t,x)=>btn(t,()=>{x.scrollIntoView({behavior:"smooth"})},"");
+ const nav=el("div","","langs");nav.append(jump(X.nav[0],a),jump(X.nav[1],b));
+ const lg=el("div","","langs");LANGS.forEach((n,i)=>{const q=btn(n,()=>{lang=i+1;numrev()},lang===i+1?"on":"");q.setAttribute("aria-pressed",lang===i+1);lg.append(q)});
+ app.replaceChildren(el("h1",X.title),lg,el("p",HINT[lang]),nav,a,b,btn("Menu",menu,"go"));
+ window.scrollTo(0,0);
+}
+const HINT={1:"Tap a number to hear it in Korean. Green forms are read with 명 (people). No sound? Check your volume and silent mode.",2:"Chạm vào một số để nghe phát âm tiếng Hàn. Dạng màu xanh được đọc kèm 명 (người). Không có tiếng? Kiểm tra âm lượng và chế độ im lặng.",3:"点击数字即可听韩语发音。绿色形式会加上 명（人）一起朗读。没有声音？请检查音量和静音模式。",4:"Тоон дээр дарж солонгосоор хэрхэн дуудахыг сонсоорой. Ногоон хэлбэрийг 명 (хүн)-ийн хамт уншина. Дуу гарахгүй бол дууны хэмжээ болон чимээгүй горимыг шалгана уу."};
+const TR={"1":{"title":"📖 숫자 Numbers review","panel":"Review Sino-Korean and native Korean numbers. No quiz.","open":"Open the number review","nav":["Sino-Korean ↓","Native Korean ↓"],"st":"한자어 수 · Sino-Korean numbers","ss":"Used for dates, minutes and seconds, money (원), phone numbers, floors (층), addresses and years.","sg":["1–10","Tens and 100","Big numbers"],"sn":"Example: 1:52 → 한 시 오십이 분 (the hour is native Korean, the minutes are Sino-Korean).","nt":"고유어 수 · Native Korean numbers","ns":"Used for hours (시), counting things and people (개, 명, 마리, 잔, 병) and age (살).","ng":["1–10","11–22","Tens and 100"],"nn":"Green = the short form used before a counter: 한 명, 두 명, 세 명, 네 명, 스무 명, 스물한 살. For 100, Korean normally uses 백 (the old native word 온 is rarely used).","ctr":"+ counter: "},"2":{"title":"📖 숫자 Ôn tập số","panel":"Ôn tập số Hán-Hàn và số thuần Hàn. Không có bài kiểm tra.","open":"Mở phần ôn tập số","nav":["Số Hán-Hàn ↓","Số thuần Hàn ↓"],"st":"한자어 수 · Số Hán-Hàn","ss":"Dùng cho ngày tháng, phút và giây, tiền (원), số điện thoại, số tầng (층), địa chỉ và năm.","sg":["1–10","Hàng chục và 100","Số lớn"],"sn":"Ví dụ: 1:52 → 한 시 오십이 분 (giờ dùng số thuần Hàn, phút dùng số Hán-Hàn).","nt":"고유어 수 · Số thuần Hàn","ns":"Dùng cho giờ (시), đếm đồ vật và người (개, 명, 마리, 잔, 병) và tuổi (살).","ng":["1–10","11–22","Hàng chục và 100"],"nn":"Màu xanh = dạng rút gọn dùng trước đơn vị đếm: 한 명, 두 명, 세 명, 네 명, 스무 명, 스물한 살. Với 100, tiếng Hàn thường dùng 백 (từ thuần Hàn cũ 온 hiếm khi được dùng).","ctr":"+ đơn vị đếm: "},"3":{"title":"📖 숫자 数字复习","panel":"复习汉字词数字和固有词数字。没有测验。","open":"打开数字复习","nav":["汉字词数字 ↓","固有词数字 ↓"],"st":"한자어 수 · 汉字词数字","ss":"用于日期、分钟和秒、金额（원）、电话号码、楼层（층）、地址和年份。","sg":["1–10","十位数和 100","大数字"],"sn":"例如：1:52 → 한 시 오십이 분（小时用固有词数字，分钟用汉字词数字）。","nt":"고유어 수 · 固有词数字","ns":"用于小时（시）、数物品和人（개、명、마리、잔、병）以及年龄（살）。","ng":["1–10","11–22","十位数和 100"],"nn":"绿色 = 量词前使用的缩略形式：한 명、두 명、세 명、네 명、스무 명、스물한 살。100 通常用 백（古老的固有词 온 很少使用）。","ctr":"+ 接量词："},"4":{"title":"📖 숫자 Тооны давтлага","panel":"Сино-солонгос болон солонгос үндсэн тоог давтана. Шалгалтгүй.","open":"Тооны давтлагыг нээх","nav":["Сино-солонгос тоо ↓","Солонгос үндсэн тоо ↓"],"st":"한자어 수 · Сино-солонгос тоо","ss":"Огноо, минут, секунд, мөнгө (원), утасны дугаар, давхар (층), хаяг, он зэрэгт хэрэглэнэ.","sg":["1–10","Аравт ба 100","Том тоо"],"sn":"Жишээ: 1:52 → 한 시 오십이 분 (цагийг солонгос үндсэн тоогоор, минутыг сино-солонгос тоогоор хэлнэ).","nt":"고유어 수 · Солонгос үндсэн тоо","ns":"Цаг (시), эд зүйл ба хүн тоолох (개, 명, 마리, 잔, 병) болон нас (살)-д хэрэглэнэ.","ng":["1–10","11–22","Аравт ба 100"],"nn":"Ногоон = тоолуурын өмнө хэрэглэх богино хэлбэр: 한 명, 두 명, 세 명, 네 명, 스무 명, 스물한 살. 100-г ихэвчлэн 백 гэж хэлдэг (хуучин үндсэн үг 온 бараг хэрэглэгддэггүй).","ctr":"+ тоолуурын өмнө: "}};
 const special=()=>voc===1&&vcur>=VOC.length;
 const topGroup=()=>group([["동사·형용사 Verbs & adjectives",voc===0,()=>voc=0],["어휘 Vocabulary",voc===1,()=>voc=1],["✍️ 필기 Written test",voc===2,()=>voc=2]]);
 function wmenu(){
