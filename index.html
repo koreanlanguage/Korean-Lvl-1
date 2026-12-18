@@ -196,7 +196,7 @@ function wmenu(){
  app.append(t,btn("Start the test",written,"go"));
 }
 function written(){
- const DISH=["비빔밥","김밥","삼겹살","된장찌개","김치찌개","떡볶이","불고기","갈비탕","삼계탕","잡채","냉면","라면","김치","피자","햄버거","샐러드","샌드위치"];
+ const DISH=["비빔밥","김밥","삼겹살","된장찌개","김치찌개","떡볶이","불고기","갈비탕","삼계탕"];
  const pool=[...SETS[0][1].map(w=>[w,"형용사 Adjective"]),...SETS[1][1].map(w=>[w,"동사 Verb"]),...VOC.slice(1).flatMap(g=>g[1].map(w=>[w,g[0]]))].filter(x=>!DISH.includes(x[0][0]));
  const mk=(w,tag)=>{
   const face=el("div");if(img&&w[5])face.append(pic(w));
@@ -300,7 +300,7 @@ function ask(){
  if(conj)face.append(el("p",w[lang]));
  card.append(face);
  const opts=el("div","","opts");
- const others=mix((voc&&W.length<8?ALL:W).filter(x=>x!==w)).slice(0,3);
+ const others=mix((voc&&W.length<4?ALL:W).filter(x=>x!==w)).slice(0,3);
  const right=conj?(dir?w[0]:C[w[0]][0]):w[a];
  const choices=mix(conj&&!dir?C[w[0]]:[right,...others.map(x=>x[conj?0:a])]);
  const next=btn("Next",ask,"go");next.hidden=true;
